@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dylan Franz — Sound & Video Designer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Share+Tech+Mono&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black: #080808; --deep: #0d0d0d; --amber: #e8a020; --amber-dim: #7a5010;
+      --warm: #f5e6c8; --dim: #2a2a2a; --mid: #555; --text: #d4c9b0;
+      --mono: 'Share Tech Mono', monospace;
+      --serif: 'Cormorant Garamond', serif;
+      --display: 'Playfair Display', serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--black); color: var(--text); font-family: var(--serif); font-size: 18px; line-height: 1.7; cursor: none; overflow-x: hidden; }
+
+    /* CURSOR */
+    #cursor { pointer-events: none; position: fixed; top: 0; left: 0; width: 12px; height: 12px; background: var(--amber); border-radius: 50%; transform: translate(-50%,-50%); z-index: 9999; transition: transform .08s ease, background .2s; mix-blend-mode: screen; }
+    #cursor-ring { pointer-events: none; position: fixed; top: 0; left: 0; width: 44px; height: 44px; border: 1px solid rgba(232,160,32,.4); border-radius: 50%; transform: translate(-50%,-50%); z-index: 9998; transition: width .2s, height .2s, border-color .2s; }
+    body:has(a:hover) #cursor, body:has(button:hover) #cursor, body:has(.clk:hover) #cursor { transform: translate(-50%,-50%) scale(2.5); background: #fff; }
+    body:has(a:hover) #cursor-ring, body:has(button:hover) #cursor-ring, body:has(.clk:hover) #cursor-ring { width: 60px; height: 60px; border-color: rgba(255,255,255,.4); }
+
+    /* SPOTLIGHT */
+    #spotlight { pointer-events: none; position: fixed; inset: 0; z-index: 1; background: radial-gradient(circle 300px at var(--mx,50%) var(--my,50%), transparent 0%, rgba(0,0,0,.5) 55%, rgba(0,0,0,.93) 100%); }
+    #grid-overlay { pointer-events: none; position: fixed; inset: 0; z-index: 0; opacity: .025; background-image: linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px); background-size: 60px 60px; }
+
+    /* NAV */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 1.4rem 3rem; border-bottom: 1px solid rgba(232,160,32,.08); background: linear-gradient(to bottom, rgba(8,8,8,.98), transparent); }
+    .nav-logo { font-family: var(--display); font-size: 1rem; letter-spacing: .15em; text-transform: uppercase; color: var(--amber); text-decoration: none; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { font-family: var(--mono); font-size: .65rem; letter-spacing: .2em; text-transform: uppercase; color: var(--mid); text-decoration: none; transition: color .2s; }
+    .nav-links a:hover { color: var(--amber); }
+
+    /* SECTIONS */
+    section { position: relative; z-index: 2; min-height: 100vh; display: flex; align-items: center; }
+    .container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 3rem; }
+    .section-label { font-family: var(--mono); font-size: .62rem; letter-spacing: .4em; text-transform: uppercase; color: var(--amber-dim); margin-bottom: .7rem; display: block; }
+    h2 { font-family: var(--display); font-size: clamp(2.2rem,5vw,3.8rem); font-weight: 400; color: var(--warm); line-height: 1.1; margin-bottom: 1.5rem; }
+    h2 em { font-style: italic; color: var(--amber); }
+
+    /* HERO */
+    #hero { justify-content: center; text-align: center; overflow: hidden; }
+    .hero-inner { padding: 8rem 2rem; }
+    .hero-tag { font-family: var(--mono); font-size: .65rem; letter-spacing: .38em; text-transform: uppercase; color: var(--amber-dim); margin-bottom: 1.8rem; display: block; }
+    .iatse { display: inline-block; font-family: var(--mono); font-size: .58rem; letter-spacing: .22em; border: 1px solid var(--amber-dim); color: var(--amber-dim); padding: .3rem .9rem; margin-bottom: 2.5rem; }
+    h1 { font-family: var(--display); font-size: clamp(3.8rem,9vw,8.5rem); font-weight: 700; line-height: .92; color: var(--warm); letter-spacing: -.02em; margin-bottom: .15em; }
+    h1 em { font-style: italic; color: var(--amber); }
+    .hero-name { font-family: var(--mono); font-size: .75rem; letter-spacing: .5em; text-transform: uppercase; color: var(--mid); margin-top: 1.8rem; display: block; }
+    .hero-sub { font-family: var(--serif); font-size: clamp(1rem,1.8vw,1.25rem); font-weight: 300; font-style: italic; color: #444; margin-top: .5rem; }
+    .hero-divider { width: 1px; height: 70px; background: linear-gradient(to bottom, var(--amber), transparent); margin: 2.5rem auto 0; }
+
+    /* SERVICES */
+    #services { background: var(--deep); padding: 7rem 0; min-height: auto; }
+    .services-layout { display: grid; grid-template-columns: 210px 1fr; gap: 5rem; margin-top: 3rem; }
+    .service-nav { list-style: none; border-left: 1px solid var(--dim); }
+    .service-nav li { padding: .9rem 1.4rem; font-family: var(--mono); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--mid); cursor: none; transition: color .2s, border-color .2s; border-left: 2px solid transparent; margin-left: -1px; }
+    .service-nav li:hover, .service-nav li.active { color: var(--amber); border-left-color: var(--amber); }
+    .service-panel { display: none; }
+    .service-panel.active { display: block; }
+    .service-panel h3 { font-family: var(--display); font-size: 2rem; font-style: italic; color: var(--warm); margin-bottom: .8rem; }
+    .service-panel p { color: #7a6a58; margin-bottom: 1rem; font-size: 1rem; }
+    .service-list { list-style: none; margin-top: 1.2rem; }
+    .service-list li { padding: .55rem 0; border-bottom: 1px solid rgba(42,42,42,.8); font-family: var(--mono); font-size: .72rem; color: var(--text); letter-spacing: .05em; display: flex; align-items: center; gap: .8rem; }
+    .service-list li::before { content: '▸'; color: var(--amber); font-size: .58rem; }
+
+    /* SOFTWARE PROJECTS */
+    .sw-intro { color: #7a6a58; font-size: 1rem; margin-bottom: 2rem; }
+    .sw-suite { margin-bottom: 2.5rem; }
+    .sw-suite-header { display: flex; align-items: baseline; gap: 1.2rem; margin-bottom: .5rem; }
+    .sw-suite-name { font-family: var(--display); font-size: 1.6rem; font-style: italic; color: var(--warm); }
+    .sw-suite-tag { font-family: var(--mono); font-size: .58rem; letter-spacing: .2em; text-transform: uppercase; color: var(--amber-dim); }
+    .sw-suite-desc { color: #7a6a58; font-size: .92rem; margin-bottom: 1.2rem; }
+    .sw-stack { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: 1.4rem; }
+    .sw-chip { font-family: var(--mono); font-size: .55rem; letter-spacing: .12em; text-transform: uppercase; padding: .2rem .6rem; border: 1px solid var(--amber-dim); color: var(--amber-dim); }
+    .sw-tools { list-style: none; border-top: 1px solid var(--dim); }
+    .sw-tools li { display: grid; grid-template-columns: 90px 1fr; gap: 1.5rem; padding: .7rem 0; border-bottom: 1px solid var(--dim); align-items: start; }
+    .sw-tool-name { font-family: var(--mono); font-size: .65rem; letter-spacing: .12em; color: var(--amber); text-transform: uppercase; padding-top: .15rem; }
+    .sw-tool-desc { font-size: .88rem; color: #7a6a58; line-height: 1.55; }
+    .sw-divider { height: 1px; background: var(--dim); margin: 2rem 0; }
+    .sw-other { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--dim); border: 1px solid var(--dim); margin-top: 0; }
+    .sw-other-card { background: var(--deep); padding: 1.6rem; position: relative; overflow: hidden; }
+    .sw-other-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--amber); transform: scaleX(0); transform-origin: left; transition: transform .4s ease; }
+    .sw-other-card:hover::before { transform: scaleX(1); }
+    .sw-other-name { font-family: var(--display); font-size: 1.2rem; font-style: italic; color: var(--warm); margin-bottom: .3rem; }
+    .sw-other-desc { font-size: .85rem; color: #605848; margin-bottom: 1rem; line-height: 1.5; }
+
+    /* CREDITS */
+    #credits { background: var(--black); padding: 7rem 0; min-height: auto; }
+    .credits-filter { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.5rem; }
+    .credits-btn { font-family: var(--mono); font-size: .6rem; letter-spacing: .15em; text-transform: uppercase; padding: .4rem 1rem; border: 1px solid var(--dim); background: none; color: var(--mid); cursor: none; transition: color .2s, border-color .2s; }
+    .credits-btn:hover, .credits-btn.active { color: var(--amber); border-color: var(--amber-dim); }
+    .credits-table { width: 100%; border-collapse: collapse; margin-top: 2.5rem; }
+    .credits-table thead tr { border-bottom: 1px solid var(--amber-dim); }
+    .credits-table th { font-family: var(--mono); font-size: .58rem; letter-spacing: .28em; text-transform: uppercase; color: var(--amber-dim); padding: .6rem 1rem .6rem 0; text-align: left; font-weight: 400; }
+    .credits-table tbody tr { border-bottom: 1px solid rgba(42,42,42,.5); transition: background .15s; }
+    .credits-table tbody tr:hover { background: rgba(232,160,32,.03); }
+    .credits-table td { padding: .65rem 1rem .65rem 0; color: #7a6a58; font-family: var(--serif); font-size: .9rem; vertical-align: middle; }
+    .credits-table td:first-child { font-style: italic; color: var(--text); }
+    .role-pill { font-family: var(--mono); font-size: .55rem; letter-spacing: .1em; padding: .15rem .5rem; border: 1px solid var(--dim); color: var(--mid); text-transform: uppercase; white-space: nowrap; }
+    .yr { font-family: var(--mono); font-size: .68rem; color: var(--mid); }
+
+    /* CONTACT */
+    #contact { background: var(--deep); }
+    .contact-inner { text-align: center; width: 100%; padding: 6rem 0; }
+    .contact-sub { font-style: italic; color: var(--mid); font-size: 1.05rem; margin-bottom: 2.5rem; }
+    .contact-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-top: 2rem; }
+    .contact-link { font-family: var(--mono); font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--mid); text-decoration: none; padding: .85rem 2rem; border: 1px solid var(--dim); transition: color .2s, border-color .2s, background .2s; display: inline-block; }
+    .contact-link:hover { color: var(--black); border-color: var(--amber); background: var(--amber); }
+    .contact-link.primary { border-color: var(--amber); color: var(--amber); }
+    .contact-link.primary:hover { color: var(--black); background: var(--amber); }
+    .contact-phone { margin-top: 2rem; font-family: var(--mono); font-size: .62rem; letter-spacing: .15em; color: #333; }
+
+    /* FOOTER */
+    footer { position: relative; z-index: 2; border-top: 1px solid var(--dim); padding: 1.8rem 3rem; display: flex; justify-content: space-between; align-items: center; }
+    footer span { font-family: var(--mono); font-size: .58rem; letter-spacing: .2em; color: #2e2e2e; text-transform: uppercase; }
+
+    /* REVEAL */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .85s ease, transform .85s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal-delay-1 { transition-delay: .15s; }
+    .reveal-delay-2 { transition-delay: .3s; }
+    .reveal-delay-3 { transition-delay: .45s; }
+    .typewriter::after { content: '|'; animation: blink 1s step-end infinite; color: var(--amber); }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--amber-dim); }
+
+    @media(max-width:900px) {
+      nav { padding: 1.2rem 1.5rem; } .nav-links { gap: 1.2rem; } .container { padding: 0 1.5rem; }
+      .services-layout { grid-template-columns: 1fr; gap: 2rem; }
+    }
+    @media(max-width:600px) {
+      .credits-table th:nth-child(3), .credits-table td:nth-child(3) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="spotlight"></div>
+<div id="grid-overlay"></div>
+
+
+<nav>
+  <a href="#hero" class="nav-logo">Dylan Franz</a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#credits">Credits</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+
+<section id="hero">
+  <div class="hero-inner">
+    <span class="hero-tag">Sound · Video · Code · Theatre</span>
+    <div class="iatse">I.A.T.S.E. ACT Member</div>
+    <h1><em id="hero-word">Sound</em><br>Designer</h1>
+    <span class="hero-name">Dylan Franz</span>
+    <p class="hero-sub">Building the invisible architecture of live performance.</p>
+    <div class="hero-divider"></div>
+  </div>
+</section>
+
+
+<section id="services">
+  <div class="container">
+    <span class="section-label reveal">// Services</span>
+    <h2 class="reveal reveal-delay-1">What I <em>do</em></h2>
+    <div class="services-layout reveal reveal-delay-2">
+      <ul class="service-nav" id="service-nav">
+        <li class="active clk" data-panel="sound">Sound Design</li>
+        <li class="clk" data-panel="video">Video &amp; Projection</li>
+        <li class="clk" data-panel="consult">AV Consulting</li>
+        <li class="clk" data-panel="code">Code &amp; Automation</li>
+      </ul>
+      <div>
+        <div class="service-panel active" id="panel-sound">
+          <h3>Sound Design</h3>
+          <p>Full sound design from first read to closing night. I work with directors and composers to build sonic worlds that serve the space.</p>
+          <ul class="service-list">
+            <li>System specification &amp; design</li>
+            <li>Original soundscape &amp; score integration</li>
+            <li>QLab programming, scripting &amp; control</li>
+            <li>RF / wireless microphone system design</li>
+            <li>Consoles: Yamaha CL/Rivage, DiGiCo SD</li>
+          </ul>
+        </div>
+        <div class="service-panel" id="panel-video">
+          <h3>Video &amp; Projection</h3>
+          <p>Video and projection design that integrates with scenic and lighting. From atmospheric texture to narrative content — built to run reliably every night.</p>
+          <ul class="service-list">
+            <li>Projection &amp; video content design</li>
+            <li>QLab programming</li>
+            <li>Video systems design &amp; integration</li>
+            <li>DaVinci / After Effects / Blender content creation</li>
+            <li>Immersive &amp; installation video work</li>
+          </ul>
+        </div>
+        <div class="service-panel" id="panel-consult">
+          <h3>AV Consulting</h3>
+          <p>Technical oversight and audio consulting for large-scale productions. Experience includes install system design work &amp; Lead Audio Consultant credits at the Kennedy Center Opera House and Lincoln Center Koch Theatre with American Ballet Theatre.</p>
+          <ul class="service-list">
+            <li>Lead audio consulting for dance, opera &amp; touring</li>
+            <li>Venue &amp; touring system assessment</li>
+            <li>Network architecture &amp; programming</li>
+            <li>Specification, procurement &amp; vendor liaison</li>
+            <li>Remote support &amp; ongoing retainers</li>
+          </ul>
+        </div>
+        <div class="service-panel" id="panel-code">
+          <h3>Code &amp; Automation</h3>
+          <p class="sw-intro">Bespoke software for live performance - built because the off-the-shelf solution doesn't exist. Deployed on Off-Broadway productions and national tours.</p>
+
+          
+          <div class="sw-suite">
+            <div class="sw-suite-header">
+              <span class="sw-suite-name">dSuite</span>
+              <span class="sw-suite-tag">Show Monitoring &amp; Programming Utilities</span>
+            </div>
+            <p class="sw-suite-desc">A collection of integrated show tools built in C++ for live performance environments. Used across multiple Off-Broadway productions and national tours. Each utility solves a specific gap in the standard A2 / production audio workflow.</p>
+            <div class="sw-stack">
+              <span class="sw-chip">C++</span>
+              <span class="sw-chip">Dante API</span>
+              <span class="sw-chip">RF Mic APIs</span>
+              <span class="sw-chip">Yamaha OSC</span>
+              <span class="sw-chip">DiGiCo OSC</span>
+              <span class="sw-chip">OSC</span>
+            </div>
+            <ul class="sw-tools">
+              <li>
+                <span class="sw-tool-name">dWave</span>
+                <span class="sw-tool-desc">A2 monitoring application. Tracks RF signal strength and mic status in real time, plus instant replay monitoring for missed cues or dropout review.</span>
+              </li>
+              <li>
+                <span class="sw-tool-name">dNet</span>
+                <span class="sw-tool-desc">Show network activity monitor. Live visibility into show network traffic - useful for diagnosing dropouts and routing issues mid-show.</span>
+              </li>
+              <li>
+                <span class="sw-tool-name">dPatch</span>
+                <span class="sw-tool-desc">Soft-patching utility for emergency mic swaps. Executes backup channel reassignments over the network, integrated directly with Yamaha and DiGiCo desks via OSC.</span>
+              </li>
+              <li>
+                <span class="sw-tool-name">dCom</span>
+                <span class="sw-tool-desc">Com channel speech-to-text reader. Allows anyone without a headset to follow live com chatter — useful for directors, stage management, or guests in the booth.</span>
+              </li>
+              <li>
+                <span class="sw-tool-name">dChat</span>
+                <span class="sw-tool-desc">Lightweight peer-to-peer chat with OSC and MIDI integration. Show-floor messaging that can trigger and receive cues alongside normal conversation.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="sw-divider"></div>
+
+          
+          <div class="sw-other">
+            <div class="sw-other-card">
+              <p class="sw-other-name">dCam</p>
+              <p class="sw-other-desc">Custom NDI camera application built for live performance use on stage. Handles capture, encoding, and streaming via the NDI SDK with custom video processing algorithms tuned for live stage environments.</p>
+              <div class="sw-stack">
+                <span class="sw-chip">Swift</span>
+                <span class="sw-chip">NDI SDK</span>
+                <span class="sw-chip">Custom Video Processing</span>
+              </div>
+            </div>
+            <div class="sw-other-card">
+              <p class="sw-other-name">My Joy is Heavy</p>
+              <p class="sw-other-desc">Audience participation website built for the NYTW production. Visitors interact with the site in real time, feeding live content into the show's projection design by video designer David Bengali.</p>
+              <div class="sw-stack">
+                <span class="sw-chip">JavaScript</span>
+                <span class="sw-chip">Dropbox API</span>
+                <span class="sw-chip">Real-time Web</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section id="credits">
+  <div class="container">
+    <span class="section-label reveal">// Full Credits</span>
+    <h2 class="reveal reveal-delay-1">Production <em>History</em></h2>
+    <div class="credits-filter reveal reveal-delay-2">
+      <button class="credits-btn active clk" data-cf="all">All</button>
+      <button class="credits-btn clk" data-cf="design">Design</button>
+      <button class="credits-btn clk" data-cf="audio">Production Audio / Crew</button>
+      <button class="credits-btn clk" data-cf="consult">Consulting</button>
+    </div>
+    <table class="credits-table reveal reveal-delay-3">
+      <thead>
+        <tr>
+          <th>Production</th>
+          <th>Role</th>
+          <th>Venue</th>
+          <th>Year</th>
+        </tr>
+      </thead>
+      <tbody id="credits-body"></tbody>
+    </table>
+  </div>
+</section>
+
+
+<section id="contact">
+  <div class="container">
+    <div class="contact-inner reveal">
+      <span class="section-label">// Contact</span>
+      <h2>Let's make<br><em>something</em></h2>
+      <p class="contact-sub">Available for design, production audio, consulting, and custom software work.</p>
+      <div class="contact-links">
+        <a id="contact-email" href="#" class="contact-link primary">dylan.m.franz&#64;gmail.com</a>
+        <a href="Franz_Dylan_Resume_Audio.pdf" download class="contact-link">Download Resume</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>&#169; 2026 Dylan Franz</span>
+  <span>I.A.T.S.E. ACT Member</span>
+  <span>Built in a black box &middot; NYC</span>
+</footer>
+
+<script>
+// ── EMAIL (assembled in JS to avoid Cloudflare mangling) ──
+var em = document.getElementById('contact-email');
+if (em) { em.href = 'mai' + 'lto:dylan.m.franz' + '@' + 'gmail.com'; }
+
+// ── CREDITS DATA ──
+const CREDITS = [
+  {t:"Girl, Interrupted",                    r:"Production Audio",                          v:"The Public Theatre",             y:2026,       c:"audio"},
+  {t:"My Joy is Heavy",                       r:"Video App Developer",                       v:"New York Theatre Workshop",      y:2026,       c:"design"},
+  {t:"The Choir of Man",                      r:"A2 & Instrument Tech",                      v:"US Tour",                        y:"2025-26",  c:"audio"},
+  {t:"Secrets",                               r:"Assoc. Sound Design",                       v:"Secrets Bar",                    y:2025,       c:"design"},
+  {t:"Gotta Dance!",                          r:"Production Audio",                          v:"The York Theatre Company",       y:2025,       c:"audio"},
+  {t:"Did You Eat?",                          r:"Asst. Sound Design",                        v:"The Public Theatre",             y:2025,       c:"design"},
+  {t:"Murdoch: The Last Interview",           r:"Video Design",                              v:"Theater 555",                    y:2025,       c:"design"},
+  {t:"The Brothers Size",                     r:"Substitute A2",                             v:"The Shed",                       y:2025,       c:"audio"},
+  {t:"Newsies",                               r:"A2 / Substitute A1",                        v:"Tuacahn Amphitheatre",           y:2025,       c:"audio"},
+  {t:"The Little Mermaid",                    r:"A2 / Substitute A1",                        v:"Tuacahn Amphitheatre",           y:2025,       c:"audio"},
+  {t:"The Wizard of Oz",                      r:"A2",                                        v:"Tuacahn Amphitheatre",           y:2025,       c:"audio"},
+  {t:"Jur A** Itch Park",                     r:"AV Supervisor / Video Systems Designer",    v:"MediaArtXploration",             y:2025,       c:"design"},
+  {t:"Amelie",                                r:"Sound Design / A1",                         v:"NJIT",                           y:2025,       c:"design"},
+  {t:"Who Is Jimmy Pants?",                   r:"A1",                                        v:"The York Theatre Company",       y:2025,       c:"audio"},
+  {t:"POTUS",                                 r:"Sound Design",                              v:"City Gate Productions",          y:2025,       c:"design"},
+  {t:"Platinum Dreams",                       r:"A1",                                        v:"The York Theatre Company",       y:2025,       c:"audio"},
+  {t:"Crime and Punishment",                  r:"Lead Audio Consultant",                     v:"Kennedy Center Opera House",     y:2025,       c:"consult"},
+  {t:"Five Women At An Airport",              r:"Asst. Sound Design / Audio Mixer",          v:"Virtual Stage Lab",              y:2025,       c:"design"},
+  {t:"Peter and The Starcatcher",             r:"Sound Design / A1",                         v:"NJIT",                           y:2024,       c:"design"},
+  {t:"Crime and Punishment",                  r:"Lead Audio Consultant",                     v:"Lincoln Center Koch Theatre",    y:2024,       c:"consult"},
+  {t:"Frankenstein",                          r:"Sound Design",                              v:"City Gate Productions",          y:2024,       c:"design"},
+  {t:"I Like America",                        r:"Sound Design / A1",                         v:"The York Theatre Company",       y:2024,       c:"design"},
+  {t:"InunDATEd",                             r:"Asst. Sound + Proj. Design / Prod. Audio",  v:"The York Theatre Company",       y:2024,       c:"design"},
+  {t:"Monte Christo",                         r:"Asst. Sound + Proj. Design / Prod. Audio",  v:"The York Theatre Company",       y:2024,       c:"design"},
+  {t:"Twist of Fate",                         r:"Asst. Sound + Proj. Design / Prod. Audio",  v:"The York Theatre Company",       y:2024,       c:"design"},
+  {t:"Now Comes The Fun Part",                r:"Asst. Sound + Proj. Design / Prod. Audio",  v:"The York Theatre Company",       y:2024,       c:"design"},
+  {t:"Liz Callaway: Their Story Goes On",     r:"Sound Design / A1",                         v:"The York Theatre Company",       y:2024,       c:"design"},
+  {t:"Always, Patsy Cline *",                 r:"Sound Design / A1",                         v:"Asbury Park Theater Co.",        y:2023,       c:"design"},
+  {t:"Heathers",                              r:"Sound + Video Design",                      v:"The Secret Theater NY",          y:2023,       c:"design"},
+  {t:"The Amish Project +",                   r:"Sound + Lighting Design",                   v:"Between Us Theatre Co.",         y:2023,       c:"design"},
+  {t:"The Prom *",                            r:"Sound + Proj. Design / A1",                 v:"Mount Tabor Arts Collaborative", y:2023,       c:"design"},
+  {t:"Night of The Living Dead: The Musical", r:"Sound + Proj. Design / A1",                 v:"Mount Tabor Arts Collaborative", y:"2021-22",  c:"design"},
+];
+
+function renderCredits(filter) {
+  const rows = filter === 'all' ? CREDITS : CREDITS.filter(function(c){ return c.c === filter; });
+  document.getElementById('credits-body').innerHTML = rows.map(function(c) {
+    return '<tr><td><em>' + c.t + '</em></td><td><span class="role-pill">' + c.r + '</span></td><td>' + c.v + '</td><td><span class="yr">' + c.y + '</span></td></tr>';
+  }).join('');
+}
+renderCredits('all');
+
+document.querySelectorAll('.credits-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.credits-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    renderCredits(btn.getAttribute('data-cf'));
+  });
+});
+
+// ── SERVICE TABS ──
+document.querySelectorAll('.service-nav li').forEach(function(item) {
+  item.addEventListener('click', function() {
+    document.querySelectorAll('.service-nav li').forEach(function(n){ n.classList.remove('active'); });
+    document.querySelectorAll('.service-panel').forEach(function(p){ p.classList.remove('active'); });
+    item.classList.add('active');
+    document.getElementById('panel-' + item.getAttribute('data-panel')).classList.add('active');
+  });
+});
+
+// ── CURSOR ──
+var cursor = document.getElementById('cursor');
+var ring = document.getElementById('cursor-ring');
+var spotlight = document.getElementById('spotlight');
+var mx = window.innerWidth / 2, my = window.innerHeight / 2;
+var rx = mx, ry = my;
+
+document.addEventListener('mousemove', function(e) {
+  mx = e.clientX;
+  my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+  spotlight.style.setProperty('--mx', mx + 'px');
+  spotlight.style.setProperty('--my', my + 'px');
+});
+
+(function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+})();
+
+// ── HERO WORD CYCLE ──
+var words = ['Sound', 'Video', 'Code', 'Theatre'];
+var wi = 0;
+var hw = document.getElementById('hero-word');
+hw.classList.add('typewriter');
+hw.style.transition = 'opacity .3s';
+setInterval(function() {
+  hw.style.opacity = '0';
+  setTimeout(function() {
+    wi = (wi + 1) % words.length;
+    hw.textContent = words[wi];
+    hw.style.opacity = '1';
+  }, 300);
+}, 2400);
+
+// ── SCROLL REVEAL ──
+var obs = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(function(el){ obs.observe(el); });
+</script>
+</body>
+</html>
